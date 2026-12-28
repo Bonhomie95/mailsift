@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "MailSift — Sort domains by mail provider",
+  title: "MailSift — Sort and clean emails, domains and phone numbers",
   description:
     "Sort thousands of emails by mail provider or country, clear out duplicates, typos and bad addresses, group phone numbers, and check domain ages.",
 };

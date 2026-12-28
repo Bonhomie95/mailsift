@@ -18,7 +18,7 @@ export default function Home() {
           </div>
           <div>
             <h1 className="text-xl font-bold tracking-tight">MailSift</h1>
-            <p className="text-xs text-fg/40">Sort domains by mail provider &amp; country</p>
+            <p className="text-xs text-fg/40">Sort emails, domains &amp; phone numbers</p>
           </div>
         </div>
         <div className="flex items-center gap-3 text-sm">
