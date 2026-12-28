@@ -72,6 +72,18 @@ export const SEED_PROVIDERS: ProviderRule[] = [
     icon: "🔴",
   },
   {
+    // Mail on Namecheap shared hosting (mx1-hosting.jellyfish.systems).
+    id: "namecheap-hosting",
+    name: "Namecheap Hosting Email",
+    category: "Namecheap",
+    matchOn: "mx",
+    mxPatterns: ["jellyfish.systems"],
+    nsPatterns: [],
+    priority: 8,
+    color: "#e8590c",
+    icon: "🟠",
+  },
+  {
     id: "godaddy",
     name: "GoDaddy",
     category: "GoDaddy",

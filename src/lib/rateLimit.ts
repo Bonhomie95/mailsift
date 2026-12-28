@@ -75,12 +75,15 @@ export async function checkRateLimit(
   };
 }
 
-/** Best-effort client IP from proxy headers (Vercel sets x-forwarded-for). */
+/**
+ * Client IP for rate limiting. On Render every request arrives through
+ * Cloudflare, which sets cf-connecting-ip itself and rejects requests that try
+ * to forge it (verified on the live site). x-forwarded-for keeps whatever the
+ * client sent as its first entry, so it's only a fallback for local/other hosts.
+ */
 export function clientIp(req: Request): string {
-  // TEMPORARY: find out which header Render sets reliably. Only logs marked test requests.
-  if (req.headers.has("x-ip-probe")) {
-    console.log("ip-probe", JSON.stringify(Object.fromEntries(["x-ip-probe", "x-forwarded-for", "cf-connecting-ip", "true-client-ip", "x-real-ip"].map((h) => [h, req.headers.get(h)]))));
-  }
+  const cf = req.headers.get("cf-connecting-ip");
+  if (cf) return cf.trim();
   const xff = req.headers.get("x-forwarded-for");
   if (xff) return xff.split(",")[0].trim();
   return req.headers.get("x-real-ip")?.trim() || "unknown";

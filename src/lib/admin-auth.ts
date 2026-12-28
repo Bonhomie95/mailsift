@@ -12,7 +12,7 @@ const COOKIE = "mailsift_admin";
 const MAX_AGE_S = 60 * 60 * 8; // 8 hours
 
 function secret(): string {
-  return process.env.ADMIN_SECRET || process.env.ADMIN_PASSWORD || "dev-insecure-secret";
+  return process.env.ADMIN_SECRET || process.env.ADMIN_PASSWORD || "";
 }
 
 function sign(expiry: number): string {
@@ -46,7 +46,8 @@ export async function clearSessionCookie() {
 
 export async function isAuthed(): Promise<boolean> {
   const raw = (await cookies()).get(COOKIE)?.value;
-  if (!raw) return false;
+  // No key configured = admin is off; an empty key would make cookies forgeable.
+  if (!raw || !secret()) return false;
   const [expStr, mac] = raw.split(".");
   const expiry = Number(expStr);
   if (!expiry || Number.isNaN(expiry) || expiry < Date.now()) return false;

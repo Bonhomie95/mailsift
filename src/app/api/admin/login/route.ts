@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { enforceRateLimit } from "@/lib/rateLimit";
 import { verifyPassword, issueSessionCookie, clearSessionCookie } from "@/lib/admin-auth";
 
 export const runtime = "nodejs";
@@ -10,6 +11,10 @@ export async function POST(req: NextRequest) {
       { status: 503 }
     );
   }
+  // 10 attempts per IP per 15 minutes.
+  const limited = await enforceRateLimit(req, "admin-login", 10, 900);
+  if (limited) return limited;
+
   let body: { password?: string };
   try {
     body = await req.json();

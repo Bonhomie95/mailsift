@@ -62,9 +62,11 @@ function firstMatch(
  * Match a domain's DNS records against provider rules.
  *
  * MX evidence is preferred over NS (mail host is more specific than DNS host),
- * and higher `priority` wins among same-evidence matches. NS-only matches act
- * as a medium-confidence fallback — e.g. a parked domain on Namecheap
- * nameservers still sorts to Namecheap before mail is configured.
+ * and higher `priority` wins among same-evidence matches. NS-only matches are a
+ * medium-confidence fallback for domains with NO MX — e.g. a parked domain on
+ * Namecheap nameservers still sorts to Namecheap before mail is configured. If
+ * an MX exists but we don't recognize it, the DNS host says nothing about who
+ * runs the mail, so it must fall through to self-hosted / unknown.
  */
 export function matchDomain(
   records: DnsRecords,
@@ -111,7 +113,7 @@ export function matchDomain(
     }
   }
 
-  const chosen = bestMx ?? bestNs;
+  const chosen = bestMx ?? (records.mx.length ? null : bestNs);
   if (chosen) {
     return {
       providerId: chosen.rule.id,
