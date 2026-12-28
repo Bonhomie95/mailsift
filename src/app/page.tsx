@@ -32,7 +32,7 @@ export default function Home() {
       <section className="mb-6 animate-fade-up sm:mb-8">
         <h2 className="max-w-2xl text-2xl font-bold leading-tight sm:text-4xl">
           Drop in <span className="bg-gradient-to-r from-brand-400 to-indigo-300 bg-clip-text text-transparent">thousands of leads</span>.
-          Sort them by mail provider or by country in seconds.
+          Sort them by mail provider or country, and clear out bad addresses in seconds.
         </h2>
         <p className="mt-3 max-w-2xl text-fg/50">
           MailSift reads live <strong className="text-fg/70">MX</strong> and{" "}
