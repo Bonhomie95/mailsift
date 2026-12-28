@@ -68,6 +68,9 @@ const HISTORY_MAX = 8;
 // hold up to FREE_SESSION_LIMIT domains) builds hundreds of thousands of DOM
 // nodes at once and OOMs Firefox. Exports still include everything.
 const DRILL_MAX = 2000;
+// Suggestions are stored in Supabase; without it /api/suggest returns 503.
+// Set to true once SUPABASE_* is configured in production.
+const SUGGESTIONS_ENABLED = false;
 
 // Columns the user can include when exporting a full table (CSV/XLSX).
 const EXPORT_COLUMNS: { key: string; label: string }[] = [
@@ -1500,7 +1503,7 @@ export default function Sorter() {
               {shown.label} · {shown.domains.length.toLocaleString()}
             </h3>
             <div className="flex flex-wrap items-center gap-3">
-              {["__other_mail__", "__self_hosted__"].includes(shown.id) && (
+              {SUGGESTIONS_ENABLED && ["__other_mail__", "__self_hosted__"].includes(shown.id) && (
                 <button
                   onClick={() => suggestFixFor(shown)}
                   className="text-xs text-amber-300 light:text-amber-700 hover:text-amber-200 light:text-amber-800"
@@ -1643,7 +1646,7 @@ export default function Sorter() {
       )}
 
       {/* Suggest a missing mail host */}
-      <div
+      {SUGGESTIONS_ENABLED && <div
         id="suggest-box"
         className="rounded-2xl border border-fg/10 bg-ink-800/40 p-4 backdrop-blur sm:p-5"
       >
@@ -1690,7 +1693,7 @@ export default function Sorter() {
             </div>
           </div>
         )}
-      </div>
+      </div>}
     </div>
   );
 }
