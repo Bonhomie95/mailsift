@@ -35,7 +35,7 @@ export const inputCls =
 export const primaryBtn =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-semibold text-white transition duration-150 hover:bg-brand-600 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-400 sm:min-h-10";
 export const quietBtn =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm text-fg/70 transition duration-150 hover:bg-fg/10 hover:text-fg active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400 sm:min-h-10";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm text-fg/70 transition duration-150 hover:bg-fg/10 hover:text-fg active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400 sm:min-h-10";
 export const cardCls = "rounded-2xl border border-fg/10 bg-ink-800/60 p-4 backdrop-blur sm:p-5";
 
 const ICONS = {
@@ -88,7 +88,7 @@ export function ConfirmButton({
         await onConfirm();
         setBusy(false);
       }}
-      className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium transition duration-150 active:scale-[0.98] disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400 sm:min-h-9 ${
+      className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-medium transition duration-150 active:scale-[0.98] disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-red-400 sm:min-h-10 ${
         armed
           ? "bg-red-600 text-white hover:bg-red-700"
           : "text-red-300 hover:bg-red-500/10 light:text-red-700"

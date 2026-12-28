@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Small text button (Copy, CSV…): roomy enough to tap, pill on hover. */
+@layer components {
+  .link-btn {
+    @apply inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg px-2 text-xs transition duration-150 hover:bg-fg/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400 active:scale-95 sm:min-h-8;
+  }
+}
+
 /* Theme tokens. `data-theme` is set on <html> before paint (see layout.tsx). */
 :root {
   color-scheme: dark;
@@ -35,6 +42,12 @@ body {
 
 ::selection {
   background: rgba(109, 94, 252, 0.4);
+}
+
+/* The browser's own arrow sits flush against the edge and ignores padding. */
+select {
+  appearance: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238888a0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.75rem center / 1rem;
 }
 
 /* Thin, unobtrusive scrollbars for the bucket panes. */

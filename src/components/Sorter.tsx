@@ -855,13 +855,13 @@ export default function Sorter() {
     <div className="space-y-6">
       {blocked && (
         <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200 light:text-amber-800">
-          ⚠️ MailSift is already open in another tab. On the free plan you can
+          ⚠️&ensp;MailSift is already open in another tab. On the free plan you can
           only sort in one tab at a time. Close the other tab, then reload here.
         </div>
       )}
 
       {restoredNote && (
-        <div className="flex items-center justify-between rounded-xl border border-brand-400/30 bg-brand-500/10 px-4 py-2.5 text-sm text-brand-400 light:text-brand-600">
+        <div className="flex items-center justify-between rounded-xl border border-brand-400/30 bg-brand-500/10 py-1 pl-4 pr-2 text-sm text-brand-400 light:text-brand-600">
           <span>↩ {restoredNote}</span>
           <button
             onClick={() => {
@@ -871,7 +871,7 @@ export default function Sorter() {
               setText("");
               setRestoredNote(null);
             }}
-            className="text-xs text-fg/50 hover:text-fg/80"
+            className="link-btn text-fg/50 hover:text-fg/80"
           >
             Clear
           </button>
@@ -879,13 +879,13 @@ export default function Sorter() {
       )}
 
       {history.length > 0 && (
-        <div className="rounded-xl border border-fg/10 bg-ink-800/40 px-4 py-2.5">
+        <div className="rounded-xl border border-fg/10 bg-ink-800/40 px-4 py-1">
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowHistory((s) => !s)}
-              className="text-xs font-medium text-fg/60 hover:text-fg/90"
+              className="link-btn -ml-2 font-medium text-fg/60 hover:text-fg/90"
             >
-              🕘 Recent sorts ({history.length}) {showHistory ? "▾" : "▸"}
+              🕘&ensp;Recent sorts ({history.length}) {showHistory ? "▾" : "▸"}
             </button>
             {showHistory && (
               <button
@@ -893,19 +893,19 @@ export default function Sorter() {
                   localStorage.removeItem(HISTORY_KEY);
                   setHistory([]);
                 }}
-                className="ml-auto text-xs text-fg/40 hover:text-fg/70"
+                className="link-btn -mr-2 ml-auto text-fg/40 hover:text-fg/70"
               >
                 Clear history
               </button>
             )}
           </div>
           {showHistory && (
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 pb-2.5 pt-1">
               {history.map((h) => (
                 <button
                   key={h.id}
                   onClick={() => restoreHistory(h)}
-                  className="flex items-center gap-2 rounded-lg border border-fg/10 bg-fg/[0.03] px-3 py-1.5 text-xs text-fg/80 hover:bg-fg/[0.07]"
+                  className="flex min-h-11 items-center gap-2 rounded-lg border border-fg/10 bg-fg/[0.03] px-3 text-xs sm:min-h-9 text-fg/80 hover:bg-fg/[0.07]"
                   title={new Date(h.ts).toLocaleString()}
                 >
                   <span
@@ -977,9 +977,9 @@ export default function Sorter() {
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <button
               onClick={() => fileRef.current?.click()}
-              className="rounded-lg border border-fg/15 bg-fg/5 px-3 py-2 text-sm text-fg/80 hover:bg-fg/10"
+              className="min-h-11 rounded-lg border border-fg/15 bg-fg/5 px-4 text-sm text-fg/80 transition hover:bg-fg/10 active:scale-[0.98] sm:min-h-10"
             >
-              📎 Upload file
+              📎&ensp;Upload file
             </button>
             <input
               ref={fileRef}
@@ -995,7 +995,7 @@ export default function Sorter() {
             {text && (
               <button
                 onClick={downloadInput}
-                className="rounded-lg border border-fg/15 bg-fg/5 px-3 py-2 text-sm text-fg/80 hover:bg-fg/10"
+                className="min-h-11 rounded-lg border border-fg/15 bg-fg/5 px-4 text-sm text-fg/80 transition hover:bg-fg/10 active:scale-[0.98] sm:min-h-10"
               >
                 ⬇ Download input
               </button>
@@ -1021,7 +1021,7 @@ export default function Sorter() {
 
           {exceedsQuota && (
             <div className="mt-4 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200 light:text-amber-800">
-              ⚠️ That&rsquo;s {parsed.domains.length.toLocaleString()} domains,
+              ⚠️&ensp;That&rsquo;s {parsed.domains.length.toLocaleString()} domains,
               but you only have{" "}
               <strong>{quota.remaining.toLocaleString()}</strong> left in this
               3-hour window
@@ -1106,48 +1106,48 @@ export default function Sorter() {
           {(results.length > 0 || history.length > 0 || text) && (
             <button
               onClick={clearCache}
-              className="mt-2 text-[11px] text-fg/30 hover:text-fg/60"
+              className="link-btn -ml-2 mt-2 text-fg/30 hover:text-fg/60"
               title="Clears your saved results and recent-sort history. Your 3-hour usage limit is NOT reset."
             >
-              🧹 Clear saved history &amp; cache
+              🧹&ensp;Clear saved history &amp; cache
             </button>
           )}
         </div>
 
         {/* Results summary */}
         <div className="rounded-2xl border border-fg/10 bg-ink-800/60 p-4 backdrop-blur sm:p-5">
-          <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-x-2">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-fg/60">
               {dimLabel}{" "}
               {sortedCount > 0 && `· ${sortedCount.toLocaleString()}`}
             </h2>
             {results.length > 0 && (
-              <div className="flex items-center gap-3">
-                <span className="text-[10px] uppercase text-fg/30">Export</span>
+              <div className="-mr-2 flex items-center">
+                <span className="mr-1 text-[10px] uppercase text-fg/30">Export</span>
                 <button
                   onClick={exportEmailsAll}
-                  className="text-xs text-brand-400 light:text-brand-600 hover:text-brand-400/80"
+                  className="link-btn text-brand-400 light:text-brand-600 hover:text-brand-400/80"
                   title="Just the email addresses, one per line"
                 >
                   Emails
                 </button>
                 <button
                   onClick={exportAll}
-                  className="text-xs text-brand-400 light:text-brand-600 hover:text-brand-400/80"
+                  className="link-btn text-brand-400 light:text-brand-600 hover:text-brand-400/80"
                   title="CSV table with the columns you pick below"
                 >
                   CSV
                 </button>
                 <button
                   onClick={exportXlsx}
-                  className="text-xs text-brand-400 light:text-brand-600 hover:text-brand-400/80"
+                  className="link-btn text-brand-400 light:text-brand-600 hover:text-brand-400/80"
                   title="Excel workbook: Summary + Results (selected columns)"
                 >
                   XLSX
                 </button>
                 <button
                   onClick={() => setShowExportCols((s) => !s)}
-                  className={`text-xs ${showExportCols ? "text-fg/80" : "text-fg/40"} hover:text-fg/80`}
+                  className={`link-btn ${showExportCols ? "text-fg/80" : "text-fg/40"} hover:text-fg/80`}
                   title="Choose which columns the CSV/XLSX include"
                 >
                   Columns ▾
@@ -1159,28 +1159,28 @@ export default function Sorter() {
           {/* Export column picker */}
           {results.length > 0 && showExportCols && (
             <div className="mb-4 rounded-xl border border-fg/10 bg-fg/[0.02] p-3">
-              <div className="mb-2 flex items-center justify-between">
+              <div className="mb-2 flex flex-wrap items-center justify-between">
                 <span className="text-[11px] uppercase text-fg/40">
-                  Columns for CSV / XLSX
+                  CSV / XLSX columns
                 </span>
-                <div className="flex gap-2 text-[11px]">
+                <div className="-mx-2 flex">
                   <button
                     onClick={() =>
                       setExportCols(EXPORT_COLUMNS.map((c) => c.key))
                     }
-                    className="text-brand-400 light:text-brand-600 hover:text-brand-400/80"
+                    className="link-btn text-brand-400 light:text-brand-600 hover:text-brand-400/80"
                   >
                     All
                   </button>
                   <button
                     onClick={() => setExportCols(["input"])}
-                    className="text-brand-400 light:text-brand-600 hover:text-brand-400/80"
+                    className="link-btn text-brand-400 light:text-brand-600 hover:text-brand-400/80"
                   >
                     Email only
                   </button>
                   <button
                     onClick={() => setExportCols(DEFAULT_EXPORT_COLS)}
-                    className="text-fg/40 hover:text-fg/70"
+                    className="link-btn text-fg/40 hover:text-fg/70"
                   >
                     Reset
                   </button>
@@ -1217,7 +1217,7 @@ export default function Sorter() {
               <button
                 key={d}
                 onClick={() => switchDimension(d)}
-                className={`rounded-md px-3 py-1.5 font-medium transition ${
+                className={`min-h-10 rounded-md px-4 font-medium transition sm:min-h-8 ${
                   dimension === d
                     ? "bg-brand-500 text-white"
                     : "text-fg/50 hover:text-fg/80"
@@ -1273,7 +1273,7 @@ export default function Sorter() {
                     <button
                       key={b.id}
                       onClick={() => setActiveBucket(b.id)}
-                      className="rounded-full border border-fg/10 bg-fg/[0.04] px-2 py-0.5 text-fg/60 hover:border-brand-400/40 hover:text-fg/90"
+                      className="rounded-full border border-fg/10 bg-fg/[0.04] px-3 py-1.5 text-fg/60 hover:border-brand-400/40 hover:text-fg/90"
                     >
                       {b.label} · {b.domains.length.toLocaleString()}
                     </button>
@@ -1304,14 +1304,14 @@ export default function Sorter() {
 
                   {/* Download format */}
                   <div
-                    className="inline-flex overflow-hidden rounded-md border border-fg/10"
+                    className="inline-flex overflow-hidden rounded-lg border border-fg/10"
                     title="Format for bucket downloads"
                   >
                     {(["csv", "txt", "xlsx"] as const).map((f) => (
                       <button
                         key={f}
                         onClick={() => setDlFormat(f)}
-                        className={`px-1.5 py-0.5 text-[10px] uppercase transition ${
+                        className={`min-h-11 px-3 text-[11px] uppercase transition sm:min-h-8 ${
                           dlFormat === f
                             ? "bg-brand-500 text-white"
                             : "text-fg/40 hover:text-fg/70"
@@ -1329,7 +1329,7 @@ export default function Sorter() {
                       )
                     }
                     disabled={selectedVisibleCount === 0 || zipping}
-                    className="ml-auto rounded-md bg-brand-500/90 px-2.5 py-1 font-medium text-white hover:bg-brand-500 disabled:cursor-not-allowed disabled:bg-fg/10 disabled:text-fg/30"
+                    className="ml-auto min-h-11 rounded-lg bg-brand-500/90 px-4 font-medium sm:min-h-8 sm:px-3 text-white hover:bg-brand-500 disabled:cursor-not-allowed disabled:bg-fg/10 disabled:text-fg/30"
                   >
                     {zipping
                       ? "Preparing…"
@@ -1372,7 +1372,7 @@ export default function Sorter() {
                           onClick={() =>
                             setActiveBucket(activeBucket === b.id ? null : b.id)
                           }
-                          className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                          className="-my-2 flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left"
                         >
                           <span
                             className="h-3 w-3 shrink-0 rounded-full"
@@ -1384,7 +1384,7 @@ export default function Sorter() {
                           <span className="ml-auto text-sm font-semibold text-fg/90">
                             {b.domains.length.toLocaleString()}
                           </span>
-                          <span className="w-10 text-right text-xs text-fg/40">
+                          <span className="w-8 text-right text-xs text-fg/40">
                             {pct}%
                           </span>
                         </button>
@@ -1392,7 +1392,7 @@ export default function Sorter() {
                           onClick={() => downloadBuckets([b])}
                           title={`Download ${b.label}`}
                           aria-label={`Download ${b.label}`}
-                          className="shrink-0 rounded p-1 text-fg/40 hover:bg-fg/10 hover:text-brand-400 light:text-brand-600"
+                          className="-my-2 -mr-2 grid h-11 w-9 shrink-0 place-items-center rounded-lg text-fg/40 sm:-my-1 sm:h-9 sm:w-9 hover:bg-fg/10 hover:text-brand-400 light:text-brand-600"
                         >
                           ⬇
                         </button>
@@ -1489,32 +1489,32 @@ export default function Sorter() {
               />
               {shown.label} · {shown.domains.length.toLocaleString()}
             </h3>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="-mx-2 flex flex-wrap items-center">
               {["__other_mail__", "__self_hosted__"].includes(shown.id) && (
                 <button
                   onClick={() => suggestFixFor(shown)}
-                  className="text-xs text-amber-300 light:text-amber-700 hover:text-amber-200 light:text-amber-800"
+                  className="link-btn text-amber-300 light:text-amber-700 hover:text-amber-200 light:text-amber-800"
                   title="Tell us which provider these belong to"
                 >
-                  💡 Suggest a fix
+                  💡&ensp;Suggest a fix
                 </button>
               )}
               <button
                 onClick={() => copyBucketDomains(shown)}
-                className="text-xs text-brand-400 light:text-brand-600 hover:text-brand-400/80"
+                className="link-btn text-brand-400 light:text-brand-600 hover:text-brand-400/80"
               >
                 {copiedId === shown.id ? "✓ Copied" : "⧉ Copy emails"}
               </button>
               <button
                 onClick={() => exportBucketEmails(shown)}
-                className="text-xs text-brand-400 light:text-brand-600 hover:text-brand-400/80"
+                className="link-btn text-brand-400 light:text-brand-600 hover:text-brand-400/80"
                 title="Just the emails, one per line"
               >
                 ⬇ Emails
               </button>
               <button
                 onClick={() => exportBucket(shown)}
-                className="text-xs text-brand-400 light:text-brand-600 hover:text-brand-400/80"
+                className="link-btn text-brand-400 light:text-brand-600 hover:text-brand-400/80"
                 title="Full table for this bucket"
               >
                 ⬇ CSV
@@ -1640,7 +1640,7 @@ export default function Sorter() {
           className="flex w-full items-center justify-between text-left text-sm font-medium text-fg/70 hover:text-fg/90"
         >
           <span>
-            💡 Missing a provider? Suggest a mail host (MX / NS) to add
+            💡&ensp;Missing a provider? Suggest a mail host (MX / NS) to add
           </span>
           <span className="text-fg/40">{suggestOpen ? "▾" : "▸"}</span>
         </button>
@@ -1668,7 +1668,7 @@ export default function Sorter() {
               <button
                 onClick={submitSuggestion}
                 disabled={suggestSending || !suggestValue.trim()}
-                className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-400 disabled:opacity-40"
+                className="min-h-11 rounded-lg bg-brand-500 px-4 text-sm font-semibold sm:min-h-10 text-white hover:bg-brand-400 disabled:opacity-40"
               >
                 {suggestSending ? "Sending…" : "Submit suggestion"}
               </button>

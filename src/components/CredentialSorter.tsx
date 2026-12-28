@@ -281,9 +281,9 @@ export default function CredentialSorter() {
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <button
               onClick={() => fileRef.current?.click()}
-              className="rounded-lg border border-fg/15 bg-fg/5 px-3 py-2 text-sm text-fg/80 hover:bg-fg/10"
+              className="min-h-11 rounded-lg border border-fg/15 bg-fg/5 px-4 text-sm text-fg/80 transition hover:bg-fg/10 active:scale-[0.98] sm:min-h-10"
             >
-              📎 Upload file
+              📎&ensp;Upload file
             </button>
             <input
               ref={fileRef}
@@ -319,16 +319,16 @@ export default function CredentialSorter() {
                   key={s.id}
                   onClick={() => setSepId(s.id)}
                   title={s.hint}
-                  className={`rounded-lg border px-3 py-1.5 text-sm transition ${
+                  className={`min-h-11 rounded-lg border px-4 text-sm transition sm:min-h-10 ${
                     sepId === s.id
                       ? "border-brand-400/60 bg-brand-500/15 text-fg/90"
                       : "border-fg/10 bg-fg/[0.03] text-fg/60 hover:bg-fg/[0.06]"
                   }`}
                 >
                   {s.label}
-                  <span className="ml-1.5 text-fg/40">
-                    {s.id === "custom" ? "" : s.char === "\t" ? "⇥" : s.char === " " ? "␣" : s.char}
-                  </span>
+                  {s.id !== "custom" && (
+                    <span className="ml-1.5 text-fg/40">{s.char === "\t" ? "⇥" : s.char === " " ? "␣" : s.char}</span>
+                  )}
                 </button>
               ))}
             </div>
@@ -376,19 +376,19 @@ export default function CredentialSorter() {
 
         {/* Output */}
         <div className="rounded-2xl border border-fg/10 bg-ink-800/60 p-4 backdrop-blur sm:p-5">
-          <div className="mb-3 flex items-center justify-between gap-2">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-x-2">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-fg/60">
               Formatted {stats && stats.formatted > 0 && `· ${stats.formatted.toLocaleString()}`}
             </h2>
             {stats && stats.formatted > 0 && (
-              <div className="flex items-center gap-3">
-                <button onClick={copyOutput} className="text-xs text-brand-400 light:text-brand-600 hover:text-brand-400/80">
+              <div className="-mx-2 flex items-center">
+                <button onClick={copyOutput} className="link-btn text-brand-400 light:text-brand-600 hover:text-brand-400/80">
                   {copied ? "✓ Copied" : "⧉ Copy"}
                 </button>
-                <button onClick={downloadTxt} className="text-xs text-brand-400 light:text-brand-600 hover:text-brand-400/80" title="One email:password per line">
+                <button onClick={downloadTxt} className="link-btn text-brand-400 light:text-brand-600 hover:text-brand-400/80" title="One email:password per line">
                   TXT
                 </button>
-                <button onClick={downloadCsvFile} className="text-xs text-brand-400 light:text-brand-600 hover:text-brand-400/80" title="Two columns: email, password">
+                <button onClick={downloadCsvFile} className="link-btn text-brand-400 light:text-brand-600 hover:text-brand-400/80" title="Two columns: email, password">
                   CSV
                 </button>
               </div>

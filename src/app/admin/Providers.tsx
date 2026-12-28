@@ -196,7 +196,7 @@ export default function Providers({
               type="button"
               aria-pressed={filter === c.id}
               onClick={() => relist(() => setFilter(c.id))}
-              className={`inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-2 text-sm sm:px-3 transition duration-150 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400 sm:min-h-8 ${
+              className={`inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-sm transition duration-150 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400 sm:min-h-8 ${
                 filter === c.id
                   ? "border-brand-400 bg-brand-500/15 text-fg"
                   : "border-fg/15 text-fg/70 hover:border-fg/30 hover:text-fg"
@@ -207,12 +207,12 @@ export default function Providers({
             </button>
           ))}
         </div>
-        <div className="flex w-full gap-2 sm:w-auto">
+        <div className="flex w-full flex-wrap gap-2 sm:w-auto">
           <select
             value={sort}
             onChange={(e) => relist(() => setSort(e.target.value as Sort))}
             aria-label="Sort providers"
-            className={`${inputCls} flex-1 sm:w-auto`}
+            className={`${inputCls} !w-auto flex-auto pr-8`}
           >
             <option value="default">Default order</option>
             <option value="name">Name A–Z</option>
@@ -222,7 +222,7 @@ export default function Providers({
             value={size}
             onChange={(e) => relist(() => setSize(Number(e.target.value)))}
             aria-label="Providers per page"
-            className={`${inputCls} flex-1 sm:w-auto`}
+            className={`${inputCls} !w-auto flex-auto pr-8`}
           >
             {SIZES.map((n) => (
               <option key={n} value={n}>
@@ -281,7 +281,7 @@ export default function Providers({
                         {p.category} · priority {p.priority} · {p.source === "custom" ? "saved in database" : "built in"}
                       </p>
                       {p.source === "custom" && (
-                        <div className="flex gap-1">
+                        <div className="-mx-4 flex">
                           <button type="button" onClick={() => openForm(p)} className={quietBtn}>
                             Edit
                           </button>
@@ -316,7 +316,7 @@ export default function Providers({
             <h2 id="provider-form-title" className="text-lg font-semibold">
               {form.id ? "Edit provider" : "Add provider"}
             </h2>
-            <button type="button" onClick={() => dialog.current?.close()} aria-label="Close" className={`${quietBtn} -mr-2 w-11 px-0`}>
+            <button type="button" onClick={() => dialog.current?.close()} aria-label="Close" className={`${quietBtn} -mr-2 w-11 !px-0`}>
               <Icon name="x" className="h-5 w-5" />
             </button>
           </div>

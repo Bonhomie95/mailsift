@@ -34,7 +34,7 @@ export default function ThemeToggle() {
       onClick={toggle}
       title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
       aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-      className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-fg/15 bg-fg/5 text-sm transition hover:bg-fg/10 active:scale-95 sm:h-9 sm:w-9"
+      className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-fg/15 bg-fg/5 text-sm transition hover:bg-fg/10 active:scale-95 sm:h-10 sm:w-10"
     >
       {theme === "dark" ? "☀️" : "🌙"}
     </button>

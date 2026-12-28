@@ -27,7 +27,8 @@ export default function SorterTabs() {
     <div className="space-y-5">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="inline-flex rounded-xl border border-fg/10 bg-fg/[0.03] p-1">
-          <div role="tablist" aria-label="Sorter mode" className="inline-flex">
+          {/* Holds two of the three tabs, so it takes two shares of the spare width. */}
+          <div role="tablist" aria-label="Sorter mode" className="flex grow-[2]">
             {TABS.map((t) => (
               <button
                 key={t.id}
@@ -35,7 +36,7 @@ export default function SorterTabs() {
                 aria-selected={tab === t.id}
                 disabled={!mounted}
                 onClick={() => setTab(t.id)}
-                className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:opacity-60 ${
+                className={`flex flex-auto flex-col items-center gap-1 whitespace-nowrap rounded-lg px-1 py-2 text-sm font-medium sm:flex-row sm:gap-2 sm:px-4 transition disabled:opacity-60 ${
                   tab === t.id
                     ? "bg-gradient-to-r from-brand-500 to-indigo-500 text-white shadow-lg shadow-brand-500/20"
                     : "text-fg/50 hover:text-fg/80"
@@ -50,7 +51,7 @@ export default function SorterTabs() {
               and only a full page load drops the ad scripts running here. */}
           <a
             href="/login-sorter"
-            className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-fg/50 transition hover:text-fg/80"
+            className="flex flex-auto flex-col items-center gap-1 whitespace-nowrap rounded-lg px-1 py-2 text-sm font-medium sm:flex-row sm:gap-2 sm:px-4 text-fg/50 transition hover:text-fg/80"
           >
             <span>🔐</span>
             Login Sorter

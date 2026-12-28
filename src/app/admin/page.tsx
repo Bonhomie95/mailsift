@@ -118,7 +118,7 @@ export default function AdminPage() {
                   role="tab"
                   aria-selected={tab === t.id}
                   onClick={() => setTab(t.id)}
-                  className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-1 text-sm font-medium transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400 sm:min-h-9 sm:gap-2 sm:px-4 ${
+                  className={`flex min-h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-1 text-sm font-medium transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400 sm:min-h-9 sm:gap-2 sm:px-4 ${
                     tab === t.id ? "bg-brand-500 text-white shadow" : "text-fg/70 hover:text-fg"
                   }`}
                 >
@@ -152,7 +152,7 @@ export default function AdminPage() {
           >
             <Icon name={toast.kind === "error" ? "info" : "check"} className={`h-4 w-4 ${toast.kind === "error" ? "text-red-400" : "text-emerald-400 light:text-emerald-700"}`} />
             <span className="min-w-0 flex-1 py-2">{toast.text}</span>
-            <button type="button" onClick={() => setToast(null)} aria-label="Dismiss" className={`${quietBtn} w-11 px-0`}>
+            <button type="button" onClick={() => setToast(null)} aria-label="Dismiss" className={`${quietBtn} w-11 !px-0`}>
               <Icon name="x" />
             </button>
           </div>
