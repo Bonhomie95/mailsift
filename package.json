@@ -11,11 +11,13 @@
     "build:ip-country": "node scripts/build-ip-country.mjs",
     "check:match": "node scripts/check-match.mts",
     "check:paging": "node scripts/check-paging.mts",
-    "check:clean": "node scripts/check-clean.mts"
+    "check:clean": "node scripts/check-clean.mts",
+    "check:phones": "node scripts/check-phones.mts"
   },
   "dependencies": {
     "@sentry/nextjs": "^10.78.2",
     "@supabase/supabase-js": "^2.45.4",
+    "libphonenumber-js": "^1.13.19",
     "next": "^15.5.31",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

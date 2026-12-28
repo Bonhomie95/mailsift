@@ -264,6 +264,7 @@ export const COUNTRIES: Record<string, Country> = {
   VU: { name: "Vanuatu", timeZone: "Pacific/Efate" },
   WF: { name: "Wallis and Futuna", timeZone: "Pacific/Wallis" },
   WS: { name: "Samoa", timeZone: "Pacific/Apia" },
+  XK: { name: "Kosovo", timeZone: "Europe/Belgrade" },
   YE: { name: "Yemen", timeZone: "Asia/Aden" },
   YT: { name: "Mayotte", timeZone: "Indian/Mayotte" },
   ZA: { name: "South Africa", timeZone: "Africa/Johannesburg" },

@@ -13,8 +13,13 @@ export async function readFileToText(file: File): Promise<string> {
   const buf = await file.arrayBuffer();
   const wb = XLSX.read(buf, { type: "array" });
   const parts: string[] = [];
-  for (const sheetName of wb.SheetNames) parts.push(XLSX.utils.sheet_to_csv(wb.Sheets[sheetName]));
-  return parts.join("\n");
+  for (const sheetName of wb.SheetNames) {
+    const sheet = wb.Sheets[sheetName];
+    // Long numbers show as 4.47911E+11, which loses digits. Read the real value.
+    for (const cell of Object.values(sheet)) if (cell?.t === "n" && /E\+/.test(cell.w ?? "")) cell.w = String(cell.v);
+    parts.push(XLSX.utils.sheet_to_csv(sheet));
+  }
+  return parts.join("\n\n"); // the blank line marks a new sheet
 }
 
 /** Human "Xh Ym" until a target timestamp (for quota-reset countdowns). */
