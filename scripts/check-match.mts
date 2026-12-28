@@ -15,5 +15,12 @@ assert.equal(id(["mx1-hosting.jellyfish.systems"], CF, "acme.com"), "namecheap-h
 assert.equal(id(["route1.mx.cloudflare.net"], CF, "acme.com"), "cloudflare-email");
 assert.equal(id([], CF, "acme.com"), "cloudflare-email");
 assert.equal(id([], [], "acme.com"), "__no_mail__");
+// A failed lookup is not "no mail", and the DNS host must not stand in for it.
+const failed = (mx: string[], ns: string[], domain: string) =>
+  matchDomain({ mx, ns, failed: true }, SEED_PROVIDERS, domain).providerId;
+assert.equal(failed([], [], "acme.com"), "__not_checked__");
+assert.equal(failed([], CF, "acme.com"), "__not_checked__");
+assert.equal(failed(["smtp.google.com"], [], "acme.com"), "google-workspace");
+assert.equal(failed([], [], "foxmail.com"), id([], [], "foxmail.com")); // known by name alone
 assert.equal(id(["smtp.google.com"], CF, "acme.com"), "google-workspace");
 console.log("match checks passed");

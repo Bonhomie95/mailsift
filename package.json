@@ -10,6 +10,7 @@
     "lint": "next lint",
     "build:ip-country": "node scripts/build-ip-country.mjs",
     "check:match": "node scripts/check-match.mts",
+    "check:dns": "node scripts/check-dns.mts",
     "check:paging": "node scripts/check-paging.mts",
     "check:clean": "node scripts/check-clean.mts",
     "check:phones": "node scripts/check-phones.mts",

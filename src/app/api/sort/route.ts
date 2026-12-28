@@ -6,6 +6,7 @@ import {
   dnsCacheGetMany,
   dnsCachePutMany,
   checkDeliverability,
+  type Deliverability,
   type DnsRecords,
 } from "@/lib/dns";
 import { matchDomain } from "@/lib/match";
@@ -94,7 +95,7 @@ export async function POST(req: NextRequest) {
         domain: string,
         records: DnsRecords,
         cached: boolean,
-        deliv?: { spf: boolean; dmarc: boolean }
+        deliv?: Deliverability
       ) => {
         if (cached) fromCache++;
         const m = matchDomain(records, rules, domain);
@@ -128,7 +129,7 @@ export async function POST(req: NextRequest) {
             emitResult(domain, records, cached, deliv);
           } catch (err) {
             Sentry.captureException(err);
-            emitResult(domain, { mx: [], ns: [] }, false);
+            emitResult(domain, { mx: [], ns: [], failed: true }, false);
           }
         }
       }

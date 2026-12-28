@@ -36,6 +36,16 @@ export const NO_MAIL: MatchOutcome = {
   confidence: "none",
 };
 
+/** The lookup failed, so we don't know. Never report this as "no mail". */
+export const NOT_CHECKED: MatchOutcome = {
+  providerId: "__not_checked__",
+  provider: "Not checked (no answer)",
+  category: "Unknown",
+  color: "#a8a29e",
+  matchedBy: "none",
+  confidence: "none",
+};
+
 export const SELF_HOSTED: MatchOutcome = {
   providerId: "__self_hosted__",
   provider: "Self-hosted (own mail server)",
@@ -94,6 +104,9 @@ export function matchDomain(
       };
     }
   }
+
+  // Without an MX answer, the DNS host alone would be a wrong guess too.
+  if (records.failed && !records.mx.length) return NOT_CHECKED;
 
   let bestMx: { rule: ProviderRule; host: string; pattern: string } | null = null;
   let bestNs: { rule: ProviderRule; host: string; pattern: string } | null = null;

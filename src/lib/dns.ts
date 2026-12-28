@@ -10,9 +10,9 @@
  * wire up the optional Supabase `dns_cache` table (see supabase/schema.sql).
  */
 
-import { getSupabase } from "./supabase";
+import { getSupabase } from "./supabase.ts";
 
-type RecordType = "MX" | "NS";
+type RecordType = "MX" | "NS" | "TXT" | "A";
 
 interface DohAnswer {
   name: string;
@@ -63,10 +63,14 @@ function cacheSet(domain: string, mx: string[], ns: string[]) {
   CACHE.set(domain, { mx, ns, expires: Date.now() + CACHE_TTL_MS });
 }
 
-async function queryType(domain: string, type: RecordType): Promise<string[]> {
+/**
+ * Records of one type, or null when neither service could answer. An empty list
+ * means the domain really has none, so never turn a null into one.
+ */
+async function ask(name: string, type: RecordType): Promise<DohAnswer[] | null> {
   for (const endpoint of DOH_ENDPOINTS) {
     try {
-      const url = `${endpoint}?name=${encodeURIComponent(domain)}&type=${type}`;
+      const url = `${endpoint}?name=${encodeURIComponent(name)}&type=${type}`;
       const res = await fetch(url, {
         headers: { accept: "application/dns-json" },
         // Keep DNS lookups snappy so a slow domain can't stall a batch.
@@ -74,25 +78,34 @@ async function queryType(domain: string, type: RecordType): Promise<string[]> {
       });
       if (!res.ok) continue;
       const json = (await res.json()) as DohResponse;
-      if (!json.Answer) return [];
-      return json.Answer.filter((a) => a.data)
-        .map((a) => {
-          // MX data looks like "10 aspmx.l.google.com." — strip priority + trailing dot.
-          let host = a.data.trim();
-          if (type === "MX") host = host.replace(/^\d+\s+/, "");
-          return host.replace(/\.$/, "").toLowerCase();
-        })
-        .filter(Boolean);
+      // 0 = answered, 3 = no such domain. The rest (2 = server failure) prove nothing.
+      if (json.Status !== 0 && json.Status !== 3) continue;
+      return (json.Answer ?? []).filter((a) => a.data);
     } catch {
       // Try the next endpoint.
     }
   }
-  return [];
+  return null;
+}
+
+async function queryHosts(domain: string, type: "MX" | "NS"): Promise<string[] | null> {
+  const answers = await ask(domain, type);
+  if (!answers) return null;
+  return answers
+    .map((a) => {
+      // MX data looks like "10 aspmx.l.google.com." — strip priority + trailing dot.
+      let host = a.data.trim();
+      if (type === "MX") host = host.replace(/^\d+\s+/, "");
+      return host.replace(/\.$/, "").toLowerCase();
+    })
+    .filter(Boolean);
 }
 
 export interface DnsRecords {
   mx: string[];
   ns: string[];
+  /** One of the lookups got no answer, so an empty list proves nothing. Never cached. */
+  failed?: boolean;
 }
 
 /** Is this domain already in the fast in-memory (L1) cache? */
@@ -110,71 +123,44 @@ export async function lookup(domain: string): Promise<DnsRecords> {
   if (cached) return { mx: cached.mx, ns: cached.ns };
 
   const [mx, ns] = await Promise.all([
-    queryType(domain, "MX"),
-    queryType(domain, "NS"),
+    queryHosts(domain, "MX"),
+    queryHosts(domain, "NS"),
   ]);
+  if (!mx || !ns) return { mx: mx ?? [], ns: ns ?? [], failed: true };
   cacheSet(domain, mx, ns);
   return { mx, ns };
 }
 
 // --- Deliverability signals (SPF / DMARC via TXT records) ---
-async function queryTxt(name: string): Promise<string[]> {
-  for (const endpoint of DOH_ENDPOINTS) {
-    try {
-      const url = `${endpoint}?name=${encodeURIComponent(name)}&type=TXT`;
-      const res = await fetch(url, {
-        headers: { accept: "application/dns-json" },
-        signal: AbortSignal.timeout(6000),
-      });
-      if (!res.ok) continue;
-      const json = (await res.json()) as DohResponse;
-      if (!json.Answer) return [];
-      return json.Answer.filter((a) => a.data).map((a) =>
-        a.data.replace(/\\"/g, "").replace(/^"|"$/g, "").replace(/" "/g, "").toLowerCase()
-      );
-    } catch {
-      // try next endpoint
-    }
-  }
-  return [];
+async function queryTxt(name: string): Promise<string[] | null> {
+  const answers = await ask(name, "TXT");
+  return (
+    answers?.map((a) => a.data.replace(/\\"/g, "").replace(/^"|"$/g, "").replace(/" "/g, "").toLowerCase()) ?? null
+  );
 }
 
 /**
  * Resolve a domain's IPv4 (A) addresses over DoH. Used by the Country Sorter's
- * offline IP-geolocation signal. Follows the same endpoint-fallback pattern as
- * queryType; returns dotted-quad strings (may be empty).
+ * offline IP-geolocation signal. Returns dotted-quad strings (may be empty).
  */
 export async function queryA(domain: string): Promise<string[]> {
-  for (const endpoint of DOH_ENDPOINTS) {
-    try {
-      const url = `${endpoint}?name=${encodeURIComponent(domain)}&type=A`;
-      const res = await fetch(url, {
-        headers: { accept: "application/dns-json" },
-        signal: AbortSignal.timeout(6000),
-      });
-      if (!res.ok) continue;
-      const json = (await res.json()) as DohResponse;
-      if (!json.Answer) return [];
-      // type 1 = A record; ignore CNAME (5) rows in the chain.
-      return json.Answer.filter((a) => a.type === 1 && a.data).map((a) => a.data.trim());
-    } catch {
-      // try next endpoint
-    }
-  }
-  return [];
+  const answers = (await ask(domain, "A")) ?? [];
+  // type 1 = A record; ignore CNAME (5) rows in the chain.
+  return answers.filter((a) => a.type === 1).map((a) => a.data.trim());
 }
 
+/** Undefined when the lookup got no answer. */
 export interface Deliverability {
-  spf: boolean;
-  dmarc: boolean;
+  spf?: boolean;
+  dmarc?: boolean;
 }
 
 /** Detect whether a domain publishes SPF (TXT) and DMARC (_dmarc TXT). */
 export async function checkDeliverability(domain: string): Promise<Deliverability> {
   const [txt, dmarcTxt] = await Promise.all([queryTxt(domain), queryTxt(`_dmarc.${domain}`)]);
   return {
-    spf: txt.some((t) => t.includes("v=spf1")),
-    dmarc: dmarcTxt.some((t) => t.includes("v=dmarc1")),
+    spf: txt?.some((t) => t.includes("v=spf1")),
+    dmarc: dmarcTxt?.some((t) => t.includes("v=dmarc1")),
   };
 }
 
@@ -207,7 +193,7 @@ export async function dnsCacheGetMany(domains: string[]): Promise<Map<string, Dn
         .abortSignal(AbortSignal.timeout(2000));
       if (!error && data) {
         for (const row of data as { domain: string; mx: string[] | null; ns: string[] | null }[]) {
-          out.set(row.domain, { mx: row.mx ?? [], ns: row.ns ?? [] });
+          if (row.mx?.length) out.set(row.domain, { mx: row.mx, ns: row.ns ?? [] });
         }
       }
     })
@@ -216,16 +202,16 @@ export async function dnsCacheGetMany(domains: string[]): Promise<Map<string, Dn
 }
 
 /**
- * Batch-write freshly resolved domains to the persistent cache. We skip domains
- * with no records at all (both mx and ns empty) — those are almost always
- * NXDOMAIN or a transient failure, and caching them would poison future reads.
+ * Batch-write freshly resolved domains to the persistent cache. Domains without
+ * mail aren't kept (or read back): a new domain often gets its mail set up within
+ * the 7 days, and a failed lookup must never look like "no mail" for that long.
  */
 export async function dnsCachePutMany(records: Map<string, DnsRecords>): Promise<void> {
   const db = getSupabase();
   if (!db || records.size === 0) return;
 
   const rows = [...records.entries()]
-    .filter(([, r]) => r.mx.length || r.ns.length)
+    .filter(([, r]) => r.mx.length && !r.failed)
     .map(([domain, r]) => ({ domain, mx: r.mx, ns: r.ns, fetched_at: new Date().toISOString() }));
   if (rows.length === 0) return;
 
@@ -233,36 +219,4 @@ export async function dnsCachePutMany(records: Map<string, DnsRecords>): Promise
   for (let i = 0; i < rows.length; i += CHUNK) {
     await db.from("dns_cache").upsert(rows.slice(i, i + CHUNK), { onConflict: "domain" });
   }
-}
-
-/**
- * Resolve many domains with a bounded concurrency pool so we never open
- * thousands of sockets at once (which would get us rate-limited and eat memory).
- */
-export async function lookupMany(
-  domains: string[],
-  concurrency = 40,
-  onProgress?: (done: number, total: number) => void
-): Promise<Map<string, DnsRecords>> {
-  const results = new Map<string, DnsRecords>();
-  const queue = [...domains];
-  let done = 0;
-
-  async function worker() {
-    while (queue.length) {
-      const domain = queue.shift();
-      if (!domain) break;
-      try {
-        results.set(domain, await lookup(domain));
-      } catch {
-        results.set(domain, { mx: [], ns: [] });
-      }
-      done++;
-      onProgress?.(done, domains.length);
-    }
-  }
-
-  const workers = Array.from({ length: Math.min(concurrency, domains.length) }, worker);
-  await Promise.all(workers);
-  return results;
 }

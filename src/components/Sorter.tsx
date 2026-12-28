@@ -196,6 +196,15 @@ export default function Sorter() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Registrars are looked up only while their view is open, and only once a sort
+  // has finished: during one, the domain list isn't complete yet.
+  useEffect(() => {
+    if (dimension === "registrar" && !busy && results.length) {
+      fetchRegistrars(results.map((r) => r.domain));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dimension, busy]);
+
   // Load recent-sorts history once.
   useEffect(() => {
     try {
@@ -329,6 +338,7 @@ export default function Sorter() {
       ns = 0,
       none = 0,
       noMail = 0,
+      notChecked = 0,
       spf = 0,
       dmarc = 0,
       delivChecked = 0;
@@ -337,7 +347,8 @@ export default function Sorter() {
       else if (r.matchedBy === "ns") ns++;
       else none++;
       if (r.providerId === "__no_mail__") noMail++;
-      if (r.hasSpf !== undefined || r.hasDmarc !== undefined) {
+      if (r.providerId === "__not_checked__") notChecked++;
+      if (r.hasSpf !== undefined && r.hasDmarc !== undefined) {
         delivChecked++;
         if (r.hasSpf) spf++;
         if (r.hasDmarc) dmarc++;
@@ -367,6 +378,7 @@ export default function Sorter() {
         : 0,
       none,
       noMail,
+      notChecked,
       bigThreePct: results.length
         ? Math.round((bigThree / results.length) * 100)
         : 0,
@@ -433,8 +445,6 @@ export default function Sorter() {
     setDimension(next);
     setActiveBucket(null);
     setSelectedBuckets(new Set());
-    if (next === "registrar" && results.length)
-      fetchRegistrars(results.map((r) => r.domain));
   }
 
   async function runSort() {
@@ -528,8 +538,6 @@ export default function Sorter() {
       });
       persistSort(collected, regByDomain, dimension, text);
       pushHistory(collected, text);
-      if (dimension === "registrar")
-        fetchRegistrars(collected.map((r) => r.domain));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
     } finally {
@@ -698,7 +706,7 @@ export default function Sorter() {
   const jumpTargets = useMemo(
     () =>
       buckets.filter((b) =>
-        ["__other_mail__", "__self_hosted__", "__no_mail__"].includes(b.id),
+        ["__other_mail__", "__self_hosted__", "__no_mail__", "__not_checked__"].includes(b.id),
       ),
     [buckets],
   );
@@ -1237,10 +1245,10 @@ export default function Sorter() {
               Sorted {dimLabel.toLowerCase()} will appear here, each in its own
               bucket.
             </div>
-          ) : dimension === "registrar" && regBusy && buckets.length === 0 ? (
+          ) : dimension === "registrar" && (regBusy || busy) && buckets.length === 0 ? (
             <div className="flex h-48 flex-col items-center justify-center text-center text-sm text-fg/40">
               <Spinner className="mb-2 h-6 w-6 text-brand-400 light:text-brand-600" />
-              Looking up registrars via RDAP…
+              {busy ? "Registrars load when the sort finishes…" : "Looking up registrars via RDAP…"}
               {regProgress && (
                 <span className="mt-1 text-xs text-fg/30">
                   {Math.round((regProgress.done / regProgress.total) * 100)}% ·{" "}
@@ -1259,6 +1267,12 @@ export default function Sorter() {
                   {regProgress.done.toLocaleString()} /{" "}
                   {regProgress.total.toLocaleString()}
                 </div>
+              )}
+              {!busy && dimension === "provider" && !!insights?.notChecked && (
+                <p className="mb-3 rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-xs text-fg/80">
+                  {insights.notChecked.toLocaleString()} domain{insights.notChecked === 1 ? "" : "s"} gave no answer.
+                  Sort again to retry. Any that stay here may have broken DNS.
+                </p>
               )}
               {buckets.length > 6 && (
                 <input
@@ -1344,7 +1358,9 @@ export default function Sorter() {
               <div className="scroll-slim max-h-[400px] space-y-2 overflow-y-auto pr-1">
                 {visibleBuckets.length === 0 && (
                   <p className="py-4 text-center text-xs text-fg/30">
-                    No {dimLabel.toLowerCase()} match “{bucketFilter}”.
+                    {bucketFilter
+                      ? `No ${dimLabel.toLowerCase()} match “${bucketFilter}”.`
+                      : "Nothing loaded. Sort again to retry."}
                   </p>
                 )}
                 {visibleBuckets.map((b) => {
@@ -1573,7 +1589,7 @@ export default function Sorter() {
                                 : "text-fg/30"
                             }
                           >
-                            SPF {r?.hasSpf ? "✓" : "✗"}
+                            SPF {r?.hasSpf === undefined ? "?" : r.hasSpf ? "✓" : "✗"}
                           </span>
                           <span className="mx-1 text-fg/20">·</span>
                           <span
@@ -1583,7 +1599,7 @@ export default function Sorter() {
                                 : "text-fg/30"
                             }
                           >
-                            DMARC {r?.hasDmarc ? "✓" : "✗"}
+                            DMARC {r?.hasDmarc === undefined ? "?" : r.hasDmarc ? "✓" : "✗"}
                           </span>
                         </td>
                       )}
