@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "MailSift — Sort domains by mail provider",
   description:
-    "Sort thousands of emails by mail provider or country, group phone numbers by country, and clear out duplicates, typos and bad addresses in seconds.",
+    "Sort thousands of emails by mail provider or country, clear out duplicates, typos and bad addresses, group phone numbers, and check domain ages.",
 };
 
 // Apply the saved theme before first paint so there's no flash of the wrong one.
