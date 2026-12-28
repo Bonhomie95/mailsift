@@ -24,6 +24,8 @@ import {
   fileSlug,
   fileStamp,
 } from "@/lib/exportUtils";
+import { pageRows } from "@/lib/paging";
+import Pagination from "./Pagination";
 import Spinner from "./Spinner";
 
 interface Bucket {
@@ -36,6 +38,7 @@ interface Bucket {
 
 const CHUNK = 1000;
 const RESUME_KEY = "mailsift-last-country-sort";
+const DRILL_PAGE = 50; // drill-down rows per page
 const RESUME_MAX_AGE_MS = 1000 * 60 * 60 * 24; // 24h
 const UNKNOWN_ID = "__unknown_country__";
 
@@ -71,6 +74,8 @@ export default function CountrySorter() {
   const [results, setResults] = useState<CountryResult[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [activeBucket, setActiveBucket] = useState<string | null>(null);
+  // Page within the open country. Tied to the country, so opening another starts at 1.
+  const [drillPos, setDrillPos] = useState<{ bucket: string | null; page: number }>({ bucket: null, page: 1 });
   const [dragOver, setDragOver] = useState(false);
   const [useGeo, setUseGeo] = useState(false);
   const [bucketFilter, setBucketFilter] = useState("");
@@ -425,6 +430,12 @@ export default function CountrySorter() {
   }
 
   const shown = activeBucket ? buckets.find((b) => b.id === activeBucket) : null;
+  const drillPage = drillPos.bucket === activeBucket ? drillPos.page : 1;
+  const drill = useMemo(
+    () => (shown ? pageRows(shown.domains, originalsFor, drillPage, DRILL_PAGE) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [shown, parsed.originals, drillPage],
+  );
   const liveDone = busy && progress ? progress.done : 0;
   const liveUsed = Math.min(quota.limit, quota.used + liveDone);
   const liveRemaining = Math.max(0, quota.remaining - liveDone);
@@ -446,7 +457,7 @@ export default function CountrySorter() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         {/* Input */}
         <div className="rounded-2xl border border-fg/10 bg-ink-800/60 p-4 backdrop-blur sm:p-5">
           <div className="mb-3 flex items-center justify-between">
@@ -794,7 +805,7 @@ export default function CountrySorter() {
               </button>
             </div>
           </div>
-          <div className="scroll-slim max-h-72 overflow-auto rounded-lg border border-fg/5">
+          <div key={drill?.page} className="scroll-slim max-h-72 animate-fade-in overflow-auto rounded-lg border border-fg/5">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead className="sticky top-0 bg-ink-700/90 text-xs uppercase text-fg/40">
                 <tr>
@@ -806,7 +817,7 @@ export default function CountrySorter() {
                 </tr>
               </thead>
               <tbody>
-                {shown.domains.flatMap((domain) => {
+                {drill?.rows.map(({ domain, input, idx }) => {
                   const r = resultByDomain[domain];
                   const info = shown.iso ? localTimeFor(shown.iso, new Date(nowTick)) : null;
                   const win = shown.iso ? sendWindowFor(info) : null;
@@ -817,7 +828,7 @@ export default function CountrySorter() {
                       : conf === "medium"
                       ? "bg-amber-500/15 text-amber-300 light:text-amber-700"
                       : "bg-fg/10 text-fg/40";
-                  return originalsFor(domain).map((input, idx) => (
+                  return (
                     <tr key={domain + ":" + idx} className="border-t border-fg/5">
                       <td className="px-3 py-2 text-fg/90">{input}</td>
                       <td className="px-3 py-2 text-fg/40">{domain}</td>
@@ -832,11 +843,22 @@ export default function CountrySorter() {
                         </span>
                       </td>
                     </tr>
-                  ));
+                  );
                 })}
               </tbody>
             </table>
           </div>
+          {drill && (
+            <div className="mt-3">
+              <Pagination
+                label="Results"
+                page={drill.page}
+                size={DRILL_PAGE}
+                total={drill.total}
+                onPage={(page) => setDrillPos({ bucket: activeBucket, page })}
+              />
+            </div>
+          )}
         </div>
       )}
     </div>

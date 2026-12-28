@@ -46,3 +46,22 @@ body {
   background: rgb(var(--fg) / 0.18);
   border-radius: 8px;
 }
+
+/* A modal <dialog> doesn't stop the page behind it from scrolling. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+/* Honour "reduce motion". Spinners keep turning: they mean "still working". */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin),
+  ::before,
+  ::after,
+  ::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

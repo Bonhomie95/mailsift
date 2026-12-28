@@ -13,6 +13,8 @@ import {
   fileSlug,
   fileStamp,
 } from "@/lib/exportUtils";
+import { pageRows } from "@/lib/paging";
+import Pagination from "./Pagination";
 import Spinner from "./Spinner";
 
 interface Result {
@@ -64,10 +66,7 @@ const CHUNK = 1000; // domains per streaming request (keeps each under the timeo
 const REG_CHUNK = 250;
 const HISTORY_KEY = "mailsift-history";
 const HISTORY_MAX = 8;
-// Cap the drill-down table: rendering every row of a huge bucket (a list can
-// hold up to FREE_SESSION_LIMIT domains) builds hundreds of thousands of DOM
-// nodes at once and OOMs Firefox. Exports still include everything.
-const DRILL_MAX = 2000;
+const DRILL_PAGE = 50; // drill-down rows per page
 // Suggestions are stored in Supabase; without it /api/suggest returns 503.
 // Set to true once SUPABASE_* is configured in production.
 const SUGGESTIONS_ENABLED = false;
@@ -109,6 +108,8 @@ export default function Sorter() {
   const [results, setResults] = useState<Result[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [activeBucket, setActiveBucket] = useState<string | null>(null);
+  // Page within the open bucket. Tied to the bucket, so opening another starts at 1.
+  const [drillPos, setDrillPos] = useState<{ bucket: string | null; page: number }>({ bucket: null, page: 1 });
   const [dragOver, setDragOver] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -831,24 +832,13 @@ export default function Sorter() {
     : null;
   const dimLabel = dimension === "provider" ? "Providers" : "Registrars";
 
-  // Flatten the shown bucket to one row per original input, but stop building
-  // rows at DRILL_MAX so a giant bucket can't OOM the tab. `total` is the true
-  // row count (used for the "showing first N" notice and the export hint).
+  // Only the visible page of the drill-down is built (see pageRows).
+  const drillPage = drillPos.bucket === activeBucket ? drillPos.page : 1;
   const drill = useMemo(() => {
     if (!shown) return null;
-    const rows: { domain: string; input: string; idx: number }[] = [];
-    let total = 0;
-    for (const domain of shown.domains) {
-      const originals = originalsFor(domain);
-      total += originals.length;
-      for (let idx = 0; idx < originals.length; idx++) {
-        if (rows.length < DRILL_MAX)
-          rows.push({ domain, input: originals[idx], idx });
-      }
-    }
-    return { rows, total, capped: total > DRILL_MAX };
+    return pageRows(shown.domains, originalsFor, drillPage, DRILL_PAGE);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shown, parsed.originals]);
+  }, [shown, parsed.originals, drillPage]);
 
   // Live quota: while sorting, count down as domains resolve (committed at the end).
   const liveDone = busy && progress ? progress.done : 0;
@@ -936,7 +926,7 @@ export default function Sorter() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         {/* Input */}
         <div className="rounded-2xl border border-fg/10 bg-ink-800/60 p-4 backdrop-blur sm:p-5">
           <div className="mb-3 flex items-center justify-between">
@@ -1431,7 +1421,7 @@ export default function Sorter() {
           <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-fg/60">
             Insights
           </h2>
-          <div className="grid gap-5 lg:grid-cols-[auto_1fr]">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[auto_1fr]">
             <DistributionDonut
               buckets={buckets}
               total={sortedCount}
@@ -1535,7 +1525,7 @@ export default function Sorter() {
             </div>
           </div>
           {/* Scrolls in BOTH axes: the wide table must never push the page sideways. */}
-          <div className="scroll-slim max-h-72 overflow-auto rounded-lg border border-fg/5">
+          <div key={drill?.page} className="scroll-slim max-h-72 animate-fade-in overflow-auto rounded-lg border border-fg/5">
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead className="sticky top-0 bg-ink-700/90 text-xs uppercase text-fg/40">
                 <tr>
@@ -1629,18 +1619,16 @@ export default function Sorter() {
               </tbody>
             </table>
           </div>
-          {drill?.capped && (
-            <p className="mt-2 text-xs text-fg/40">
-              Showing the first {DRILL_MAX.toLocaleString()} of{" "}
-              {drill.total.toLocaleString()} rows. Use{" "}
-              <button
-                onClick={() => exportBucket(shown)}
-                className="text-brand-400 light:text-brand-600 underline hover:text-brand-400/80"
-              >
-                ⬇ CSV
-              </button>{" "}
-              or ⧉ Copy emails above to get them all.
-            </p>
+          {drill && (
+            <div className="mt-3">
+              <Pagination
+                label="Results"
+                page={drill.page}
+                size={DRILL_PAGE}
+                total={drill.total}
+                onPage={(page) => setDrillPos({ bucket: activeBucket, page })}
+              />
+            </div>
           )}
         </div>
       )}

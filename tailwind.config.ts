@@ -32,9 +32,27 @@ const config: Config = {
           "0%": { opacity: "0", transform: "translateY(8px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
+        "fade-in": { "0%": { opacity: "0" }, "100%": { opacity: "1" } },
+        // Paging: new rows come from the side you are heading towards.
+        "from-right": {
+          "0%": { opacity: "0", transform: "translateX(14px)" },
+          "100%": { opacity: "1", transform: "translateX(0)" },
+        },
+        "from-left": {
+          "0%": { opacity: "0", transform: "translateX(-14px)" },
+          "100%": { opacity: "1", transform: "translateX(0)" },
+        },
+        "sheet-up": {
+          "0%": { opacity: "0", transform: "translateY(24px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
       },
       animation: {
         "fade-up": "fade-up 0.4s ease-out both",
+        "fade-in": "fade-in 0.2s ease-out both",
+        "from-right": "from-right 0.22s ease-out both",
+        "from-left": "from-left 0.22s ease-out both",
+        "sheet-up": "sheet-up 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both",
       },
     },
   },
