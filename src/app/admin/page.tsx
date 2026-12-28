@@ -5,9 +5,10 @@ import Spinner from "@/components/Spinner";
 import ThemeToggle from "@/components/ThemeToggle";
 import ApiKeys, { type ApiKeyRow } from "./ApiKeys";
 import Providers, { type ProviderRow } from "./Providers";
+import Suggestions from "./Suggestions";
 import { api, Icon, inputCls, primaryBtn, quietBtn, type Notify } from "./ui";
 
-type Tab = "providers" | "keys";
+type Tab = "providers" | "keys" | "suggestions";
 
 export default function AdminPage() {
   // null = still checking the session
@@ -16,6 +17,7 @@ export default function AdminPage() {
   const [dbConfigured, setDbConfigured] = useState(true);
   const [providers, setProviders] = useState<ProviderRow[]>([]);
   const [keys, setKeys] = useState<ApiKeyRow[]>([]);
+  const [openSuggestions, setOpenSuggestions] = useState(0);
   const [tab, setTab] = useState<Tab>("providers");
   const [toast, setToast] = useState<{ text: string; kind: "ok" | "error" } | null>(null);
 
@@ -55,6 +57,7 @@ export default function AdminPage() {
   const tabs: { id: Tab; label: string; count: number }[] = [
     { id: "providers", label: "Providers", count: providers.length },
     { id: "keys", label: "API keys", count: keys.filter((k) => k.active).length },
+    { id: "suggestions", label: "Suggestions", count: openSuggestions },
   ];
 
   return (
@@ -115,7 +118,7 @@ export default function AdminPage() {
                   role="tab"
                   aria-selected={tab === t.id}
                   onClick={() => setTab(t.id)}
-                  className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400 sm:min-h-9 ${
+                  className={`flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-1 text-sm font-medium transition duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400 sm:min-h-9 sm:gap-2 sm:px-4 ${
                     tab === t.id ? "bg-brand-500 text-white shadow" : "text-fg/70 hover:text-fg"
                   }`}
                 >
@@ -131,6 +134,9 @@ export default function AdminPage() {
             </div>
             <div role="tabpanel" hidden={tab !== "keys"} className="animate-fade-in">
               <ApiKeys keys={keys} dbConfigured={dbConfigured} refresh={refresh} notify={notify} />
+            </div>
+            <div role="tabpanel" hidden={tab !== "suggestions"} className="animate-fade-in">
+              <Suggestions dbConfigured={dbConfigured} onOpenCount={setOpenSuggestions} notify={notify} />
             </div>
           </>
         )}
