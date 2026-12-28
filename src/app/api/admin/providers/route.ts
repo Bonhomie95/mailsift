@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 
 /** List all active providers (seed + admin-added). Admin only. */
 export async function GET() {
-  if (!isAuthed()) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  if (!(await isAuthed())) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   const rules = await loadProviders();
 
   // A provider is "custom" (editable/deletable) if it actually exists as a DB
@@ -39,7 +39,7 @@ function toPatternArray(v: unknown): string[] {
 
 /** Add or update a provider rule. Admin only. Requires Supabase. */
 export async function POST(req: NextRequest) {
-  if (!isAuthed()) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  if (!(await isAuthed())) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
 
   const db = getSupabase();
   if (!db) {
@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
 
 /** Delete a custom provider. Admin only. */
 export async function DELETE(req: NextRequest) {
-  if (!isAuthed()) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  if (!(await isAuthed())) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   const db = getSupabase();
   if (!db) return NextResponse.json({ error: "Supabase not configured." }, { status: 503 });
 

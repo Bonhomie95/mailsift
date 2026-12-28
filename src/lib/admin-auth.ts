@@ -28,10 +28,10 @@ export function verifyPassword(input: string): boolean {
   return timingSafeEqual(a, b);
 }
 
-export function issueSessionCookie() {
+export async function issueSessionCookie() {
   const expiry = Date.now() + MAX_AGE_S * 1000;
   const value = `${expiry}.${sign(expiry)}`;
-  cookies().set(COOKIE, value, {
+  (await cookies()).set(COOKIE, value, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
@@ -40,12 +40,12 @@ export function issueSessionCookie() {
   });
 }
 
-export function clearSessionCookie() {
-  cookies().set(COOKIE, "", { path: "/", maxAge: 0 });
+export async function clearSessionCookie() {
+  (await cookies()).set(COOKIE, "", { path: "/", maxAge: 0 });
 }
 
-export function isAuthed(): boolean {
-  const raw = cookies().get(COOKIE)?.value;
+export async function isAuthed(): Promise<boolean> {
+  const raw = (await cookies()).get(COOKIE)?.value;
   if (!raw) return false;
   const [expStr, mac] = raw.split(".");
   const expiry = Number(expStr);

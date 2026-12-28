@@ -12,7 +12,7 @@ export const runtime = "nodejs";
  * providers are added to the code.
  */
 export async function POST() {
-  if (!isAuthed()) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  if (!(await isAuthed())) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
 
   const db = getSupabase();
   if (!db) {

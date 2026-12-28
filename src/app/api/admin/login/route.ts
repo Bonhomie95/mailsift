@@ -19,11 +19,11 @@ export async function POST(req: NextRequest) {
   if (!body.password || !verifyPassword(body.password)) {
     return NextResponse.json({ error: "Incorrect password." }, { status: 401 });
   }
-  issueSessionCookie();
+  await issueSessionCookie();
   return NextResponse.json({ ok: true });
 }
 
 export async function DELETE() {
-  clearSessionCookie();
+  await clearSessionCookie();
   return NextResponse.json({ ok: true });
 }

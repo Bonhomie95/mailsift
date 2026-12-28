@@ -77,6 +77,10 @@ export async function checkRateLimit(
 
 /** Best-effort client IP from proxy headers (Vercel sets x-forwarded-for). */
 export function clientIp(req: Request): string {
+  // TEMPORARY: find out which header Render sets reliably. Only logs marked test requests.
+  if (req.headers.has("x-ip-probe")) {
+    console.log("ip-probe", JSON.stringify(Object.fromEntries(["x-ip-probe", "x-forwarded-for", "cf-connecting-ip", "true-client-ip", "x-real-ip"].map((h) => [h, req.headers.get(h)]))));
+  }
   const xff = req.headers.get("x-forwarded-for");
   if (xff) return xff.split(",")[0].trim();
   return req.headers.get("x-real-ip")?.trim() || "unknown";

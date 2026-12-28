@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 
 /** List API keys (metadata only — raw keys are never retrievable). Admin only. */
 export async function GET() {
-  if (!isAuthed()) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  if (!(await isAuthed())) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   const db = getSupabase();
   if (!db) return NextResponse.json({ keys: [], dbConfigured: false });
   const { data, error } = await db
@@ -20,7 +20,7 @@ export async function GET() {
 
 /** Create a key. Returns the raw key ONCE. Admin only. */
 export async function POST(req: NextRequest) {
-  if (!isAuthed()) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  if (!(await isAuthed())) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   const db = getSupabase();
   if (!db) return NextResponse.json({ error: "Supabase not configured." }, { status: 503 });
 
@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
 
 /** Revoke (deactivate) a key. Admin only. */
 export async function DELETE(req: NextRequest) {
-  if (!isAuthed()) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  if (!(await isAuthed())) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   const db = getSupabase();
   if (!db) return NextResponse.json({ error: "Supabase not configured." }, { status: 503 });
   const id = new URL(req.url).searchParams.get("id");
