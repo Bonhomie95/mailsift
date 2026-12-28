@@ -51,6 +51,8 @@ interface RegInfo {
   registrar: string;
   registrarRaw: string | null;
   color: string;
+  /** "busy": the registry didn't answer, so ask again next time. */
+  status?: string;
 }
 
 interface Bucket {
@@ -386,7 +388,7 @@ export default function Sorter() {
   }
 
   async function fetchRegistrars(domains: string[]) {
-    const missing = domains.filter((d) => !regByDomain[d]);
+    const missing = domains.filter((d) => !regByDomain[d] || regByDomain[d].status === "busy");
     if (missing.length === 0) return;
     setRegBusy(true);
     setRegProgress({ done: 0, total: missing.length });
@@ -409,6 +411,7 @@ export default function Sorter() {
             registrar: row.registrar,
             registrarRaw: row.registrarRaw,
             color: row.color,
+            status: row.status,
           };
         setRegByDomain((prev) => ({ ...prev, ...acc }));
         setRegProgress({

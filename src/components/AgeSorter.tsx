@@ -62,8 +62,8 @@ export default function AgeSorter() {
         for (const r of answer.results) rows.set(r.domain, r);
         setResult({ ...start, rows: [...rows.values()] });
         setProgress(Math.min(1, (i + CHUNK) / todo.length));
-        // The server takes 60 requests a minute from one visitor.
-        const spare = 1000 - (performance.now() - began);
+        // The server takes 60 requests a minute from one visitor; stay a little under.
+        const spare = 1200 - (performance.now() - began);
         if (spare > 0 && i + CHUNK < todo.length) await new Promise((r) => setTimeout(r, spare));
         if (signal.aborted) break;
       }
