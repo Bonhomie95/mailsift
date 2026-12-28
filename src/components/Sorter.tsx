@@ -63,7 +63,7 @@ interface Bucket {
 type Dimension = "provider" | "registrar";
 
 const CHUNK = 1000; // domains per streaming request (keeps each under the timeout)
-const REG_CHUNK = 250;
+const REG_CHUNK = 100;
 const HISTORY_KEY = "mailsift-history";
 const HISTORY_MAX = 8;
 const DRILL_PAGE = 50; // drill-down rows per page

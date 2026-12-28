@@ -59,6 +59,14 @@ export function fileSlug(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "bucket";
 }
 
+/** Every value is written as text, so Excel leaves phone numbers and dates alone. */
+export async function downloadXlsx(filename: string, sheet: string, rows: string[][]) {
+  const XLSX = await import("xlsx");
+  const book = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(rows), sheet);
+  XLSX.writeFile(book, filename);
+}
+
 /** Compact local timestamp, e.g. "20260801-143205". */
 export function fileStamp(): string {
   const d = new Date();

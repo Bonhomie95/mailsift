@@ -12,7 +12,8 @@
     "check:match": "node scripts/check-match.mts",
     "check:paging": "node scripts/check-paging.mts",
     "check:clean": "node scripts/check-clean.mts",
-    "check:phones": "node scripts/check-phones.mts"
+    "check:phones": "node scripts/check-phones.mts",
+    "check:age": "node scripts/check-age.mts"
   },
   "dependencies": {
     "@sentry/nextjs": "^10.78.2",
@@ -21,6 +22,7 @@
     "next": "^15.5.31",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "tldts": "^7.6.10",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {

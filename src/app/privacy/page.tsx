@@ -8,12 +8,12 @@ export const metadata: Metadata = {
 // Keep this in step with the code: it describes what the app actually does.
 const SECTIONS: { title: string; body: string[] }[] = [
   {
-    title: "Mail Sorter and Country Sorter",
+    title: "Mail, Country and Domain Age Sorters",
     body: [
       "Your browser reads the list and sends only the domains (the part after the @) to our server. The names before the @ are not sent.",
-      "To sort them, our server looks up each domain through Cloudflare and Google public DNS. If you open the Registrar view, it also asks the public domain registries.",
-      "To speed up repeat lookups, DNS results stay in the server's memory for up to an hour and registrar results for up to 7 days.",
-      "Your last sort and recent sorts, including the full list you pasted, are saved in your own browser so you can come back to them. The Clear button removes them.",
+      "For mail and country, our server looks up each domain through Cloudflare and Google public DNS. For domain age, and if you open the Registrar view, it asks the public registry for that domain ending.",
+      "To speed up repeat lookups, DNS results stay in the server's memory for up to an hour, and registry results for up to 7 days.",
+      "In the Mail and Country Sorters, your last sort and recent sorts, including the full list you pasted, are saved in your own browser so you can come back to them. The Clear button removes them.",
     ],
   },
   {

@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { COUNTRIES, countryColor, countryName, isoToFlag } from "@/lib/countries";
-import { downloadCsv, downloadText, fileStamp } from "@/lib/exportUtils";
+import { downloadCsv, downloadText, downloadXlsx, fileStamp } from "@/lib/exportUtils";
 import type { Line, PhoneResult, PhoneRow, ProblemRow } from "@/lib/phones";
 import { EMPTY_LIST, EmptyResults, ExportButtons, GroupList, GroupRow, ListInput, hasInput, redraw, sameInput, sourceText, useCopy } from "./ListTool";
 
@@ -107,16 +107,6 @@ export default function PhoneSorter() {
     ["phone", "country", "type", "original"],
     ...keptGroups.flatMap((g) => g.rows.map((r) => [format.write(r), g.name, lineLabel(r.line), r.raw])),
   ];
-  async function downloadXlsx() {
-    try {
-      const XLSX = await import("xlsx");
-      const book = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(table()), "Phones");
-      XLSX.writeFile(book, `mailsift-phones_${fileStamp()}.xlsx`);
-    } catch {
-      setError("Could not make the Excel file. Try CSV instead.");
-    }
-  }
 
   const problems: { id: string; label: string; hint: string; color: string; rows: ProblemRow[] }[] = result
     ? [
@@ -212,7 +202,10 @@ export default function PhoneSorter() {
                 files={{
                   TXT: () => downloadText(`mailsift-phones_${fileStamp()}.txt`, keptNumbers()),
                   CSV: () => downloadCsv(`mailsift-phones_${fileStamp()}.csv`, table()),
-                  XLSX: downloadXlsx,
+                  XLSX: () =>
+                    downloadXlsx(`mailsift-phones_${fileStamp()}.xlsx`, "Phones", table()).catch(() =>
+                      setError("Could not make the Excel file. Try CSV instead."),
+                    ),
                 }}
               />
 

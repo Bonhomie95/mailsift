@@ -1,6 +1,6 @@
 "use client";
 
-// The parts the browser-only tools (List Cleaner, Phone Sorter) share: the box
+// The parts the List Cleaner, Phone Sorter and Domain Age Sorter share: the box
 // you paste into, a row per group of results, and the paged list of one group.
 
 import { useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
@@ -46,6 +46,7 @@ export function ListInput({
   input,
   onInput,
   label,
+  badge = "Stays in your browser",
   placeholder,
   verbs,
   progress,
@@ -53,6 +54,7 @@ export function ListInput({
   error,
   onError,
   onRun,
+  onStop,
   onClear,
   canClear,
   children,
@@ -60,6 +62,8 @@ export function ListInput({
   input: ListSource;
   onInput: Dispatch<SetStateAction<ListSource>>;
   label: string;
+  /** What happens to the list, shown at the top. */
+  badge?: string;
   placeholder: string;
   /** Button text: before, after a change, and while working. */
   verbs: { run: string; again: string; busy: string };
@@ -70,6 +74,8 @@ export function ListInput({
   error: string | null;
   onError: (message: string | null) => void;
   onRun: () => void;
+  /** For slow work: turns Clear into Stop while it runs. */
+  onStop?: () => void;
   onClear: () => void;
   canClear: boolean;
   /** Extra options, shown above the buttons. */
@@ -94,7 +100,7 @@ export function ListInput({
     <div className="rounded-2xl border border-fg/10 bg-ink-800/60 p-4 backdrop-blur sm:p-5">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-fg/60">Your list</h2>
-        <span className="text-xs text-fg/60">Stays in your browser</span>
+        <span className="text-xs text-fg/60">{badge}</span>
       </div>
 
       <div
@@ -187,11 +193,11 @@ export function ListInput({
         </button>
         <button
           type="button"
-          onClick={onClear}
-          disabled={busy || !canClear}
+          onClick={busy && onStop ? onStop : onClear}
+          disabled={busy ? !onStop : !canClear}
           className="rounded-xl border border-fg/15 bg-fg/5 px-5 py-3 text-sm font-medium text-fg/70 transition hover:bg-fg/10 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          Clear
+          {busy && onStop ? "Stop" : "Clear"}
         </button>
       </div>
       {stale && (
