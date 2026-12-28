@@ -3,13 +3,16 @@
 import { useEffect, useState } from "react";
 import Sorter from "./Sorter";
 import CountrySorter from "./CountrySorter";
+import ListCleaner from "./ListCleaner";
 import Spinner from "./Spinner";
 
-type Tab = "mail" | "country";
+type Tab = "mail" | "country" | "clean";
 
-const TABS: { id: Tab; label: string; icon: string; blurb: string }[] = [
-  { id: "mail", label: "Mail Sorter", icon: "📬", blurb: "Sort by mail provider & registrar" },
-  { id: "country", label: "Country Sorter", icon: "🌍", blurb: "Sort by country, timezone & best send time" },
+// `short` is for phones, where four full names don't fit on one line.
+const TABS: { id: Tab; label: string; short: string; icon: string; blurb: string }[] = [
+  { id: "mail", label: "Mail Sorter", short: "Mail", icon: "📬", blurb: "Sort by mail provider & registrar" },
+  { id: "country", label: "Country Sorter", short: "Country", icon: "🌍", blurb: "Sort by country, timezone & best send time" },
+  { id: "clean", label: "List Cleaner", short: "Cleaner", icon: "🧹", blurb: "Remove duplicates, typos & bad addresses" },
 ];
 
 export default function SorterTabs() {
@@ -25,10 +28,10 @@ export default function SorterTabs() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col items-stretch gap-2 sm:items-start lg:flex-row lg:items-center lg:justify-between">
         <div className="inline-flex rounded-xl border border-fg/10 bg-fg/[0.03] p-1">
-          {/* Holds two of the three tabs, so it takes two shares of the spare width. */}
-          <div role="tablist" aria-label="Sorter mode" className="flex grow-[2]">
+          {/* Holds three of the four tabs, so it takes three shares of the spare width. */}
+          <div role="tablist" aria-label="Sorter mode" className="flex grow-[3]">
             {TABS.map((t) => (
               <button
                 key={t.id}
@@ -42,8 +45,9 @@ export default function SorterTabs() {
                     : "text-fg/50 hover:text-fg/80"
                 }`}
               >
-                <span>{t.icon}</span>
-                {t.label}
+                <span aria-hidden>{t.icon}</span>
+                <span className="sm:hidden">{t.short}</span>
+                <span className="max-sm:hidden">{t.label}</span>
               </button>
             ))}
           </div>
@@ -53,8 +57,9 @@ export default function SorterTabs() {
             href="/login-sorter"
             className="flex flex-auto flex-col items-center gap-1 whitespace-nowrap rounded-lg px-1 py-2 text-sm font-medium sm:flex-row sm:gap-2 sm:px-4 text-fg/50 transition hover:text-fg/80"
           >
-            <span>🔐</span>
-            Login Sorter
+            <span aria-hidden>🔐</span>
+            <span className="sm:hidden">Login</span>
+            <span className="max-sm:hidden">Login Sorter</span>
           </a>
         </div>
         <p className="text-xs text-fg/40">{active.blurb}</p>
@@ -67,8 +72,15 @@ export default function SorterTabs() {
         </div>
       ) : tab === "mail" ? (
         <Sorter />
-      ) : (
+      ) : tab === "country" ? (
         <CountrySorter />
+      ) : null}
+      {/* Stays mounted: unlike the other two it saves nothing, so switching tabs
+          would lose the list. */}
+      {mounted && (
+        <div hidden={tab !== "clean"}>
+          <ListCleaner />
+        </div>
       )}
     </div>
   );

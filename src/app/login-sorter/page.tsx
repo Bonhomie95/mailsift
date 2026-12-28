@@ -15,7 +15,7 @@ export default function LoginSorterPage() {
     <main className="mx-auto min-h-screen max-w-6xl px-4 py-6 sm:px-5 sm:py-10">
       <header className="mb-6 flex items-center justify-between sm:mb-8">
         <a href="/" className="-my-3 py-3 text-sm text-fg/60 hover:text-fg/90">
-          ← Mail &amp; Country sorters
+          ← Other sorters
         </a>
         <ThemeToggle />
       </header>

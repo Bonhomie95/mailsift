@@ -10,7 +10,8 @@
     "lint": "next lint",
     "build:ip-country": "node scripts/build-ip-country.mjs",
     "check:match": "node scripts/check-match.mts",
-    "check:paging": "node scripts/check-paging.mts"
+    "check:paging": "node scripts/check-paging.mts",
+    "check:clean": "node scripts/check-clean.mts"
   },
   "dependencies": {
     "@sentry/nextjs": "^10.78.2",

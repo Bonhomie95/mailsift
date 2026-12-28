@@ -57,7 +57,7 @@ export default function Home() {
       </div>
 
       <footer className="mt-16 border-t border-fg/10 pt-6 text-center text-xs text-fg/30">
-        MailSift · Free tier: 750,000 domains per rolling 1 hour per tool, one tab at a time. Paid plans coming soon. ·{" "}
+        MailSift · Free tier: 750,000 domains per hour in each of the Mail and Country Sorters, one tab at a time. Paid plans coming soon. ·{" "}
         <a href="/privacy" className="underline hover:text-fg/60">Privacy</a>
       </footer>
 

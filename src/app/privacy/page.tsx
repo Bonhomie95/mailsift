@@ -17,6 +17,12 @@ const SECTIONS: { title: string; body: string[] }[] = [
     ],
   },
   {
+    title: "List Cleaner",
+    body: [
+      "Everything happens in your browser. The list is not sent to our server and is not saved, so it is gone when you close or reload the page.",
+    ],
+  },
+  {
     title: "Login Sorter",
     body: [
       "Everything happens in your browser. The list is not sent to our server and is not saved.",
