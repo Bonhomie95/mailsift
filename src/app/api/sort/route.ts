@@ -13,6 +13,7 @@ import { matchDomain } from "@/lib/match";
 import { loadProviders } from "@/lib/providers";
 import { normalizeToDomain } from "@/lib/parse";
 import { enforceRateLimit } from "@/lib/rateLimit";
+import { ndjson } from "@/lib/ndjson";
 import { validateApiKey } from "@/lib/apiKeys";
 import * as Sentry from "@sentry/nextjs";
 
@@ -73,88 +74,75 @@ export async function POST(req: NextRequest) {
   }
 
   const rules = await loadProviders();
-  const encoder = new TextEncoder();
 
-  const stream = new ReadableStream({
-    async start(controller) {
-      const emit = (obj: unknown) => controller.enqueue(encoder.encode(JSON.stringify(obj) + "\n"));
+  return ndjson(async (emit, gone) => {
+    // Seed L1 from persistent L2 cache (no-op if Supabase isn't configured).
+    let fromCache = 0;
+    try {
+      const l2 = await dnsCacheGetMany(domains);
+      for (const [domain, rec] of l2) primeMemory(domain, rec.mx, rec.ns);
+    } catch {
+      // Cache is best-effort; continue with live lookups.
+    }
 
-      // Seed L1 from persistent L2 cache (no-op if Supabase isn't configured).
-      let fromCache = 0;
-      try {
-        const l2 = await dnsCacheGetMany(domains);
-        for (const [domain, rec] of l2) primeMemory(domain, rec.mx, rec.ns);
-      } catch {
-        // Cache is best-effort; continue with live lookups.
-      }
+    const newlyResolved = new Map<string, DnsRecords>();
+    const queue = [...domains];
 
-      const newlyResolved = new Map<string, DnsRecords>();
-      const queue = [...domains];
+    const emitResult = (
+      domain: string,
+      records: DnsRecords,
+      cached: boolean,
+      deliv?: Deliverability
+    ) => {
+      if (cached) fromCache++;
+      const m = matchDomain(records, rules, domain);
+      emit({
+        domain,
+        providerId: m.providerId,
+        provider: m.provider,
+        category: m.category,
+        color: m.color,
+        matchedBy: m.matchedBy,
+        matchedPattern: m.matchedPattern,
+        evidence: m.evidence,
+        confidence: m.confidence,
+        hasSpf: deliv?.spf,
+        hasDmarc: deliv?.dmarc,
+        mx: records.mx,
+        ns: records.ns,
+      });
+    };
 
-      const emitResult = (
-        domain: string,
-        records: DnsRecords,
-        cached: boolean,
-        deliv?: Deliverability
-      ) => {
-        if (cached) fromCache++;
-        const m = matchDomain(records, rules, domain);
-        emit({
-          domain,
-          providerId: m.providerId,
-          provider: m.provider,
-          category: m.category,
-          color: m.color,
-          matchedBy: m.matchedBy,
-          matchedPattern: m.matchedPattern,
-          evidence: m.evidence,
-          confidence: m.confidence,
-          hasSpf: deliv?.spf,
-          hasDmarc: deliv?.dmarc,
-          mx: records.mx,
-          ns: records.ns,
-        });
-      };
-
-      async function worker() {
-        while (queue.length) {
-          const domain = queue.shift();
-          if (!domain) break;
-          const cached = memoryHas(domain);
-          try {
-            const records = await lookup(domain);
-            if (!cached) newlyResolved.set(domain, records);
-            // Optional SPF/DMARC deliverability check (extra TXT lookups).
-            const deliv = wantDeliverability ? await checkDeliverability(domain) : undefined;
-            emitResult(domain, records, cached, deliv);
-          } catch (err) {
-            Sentry.captureException(err);
-            emitResult(domain, { mx: [], ns: [], failed: true }, false);
-          }
+    async function worker() {
+      while (queue.length && !gone()) {
+        const domain = queue.shift();
+        if (!domain) break;
+        const cached = memoryHas(domain);
+        try {
+          const records = await lookup(domain);
+          if (!cached) newlyResolved.set(domain, records);
+          // Optional SPF/DMARC deliverability check (extra TXT lookups).
+          const deliv = wantDeliverability ? await checkDeliverability(domain) : undefined;
+          emitResult(domain, records, cached, deliv);
+        } catch (err) {
+          Sentry.captureException(err);
+          emitResult(domain, { mx: [], ns: [], failed: true }, false);
         }
       }
+    }
 
-      await Promise.all(
-        Array.from({ length: Math.min(CONCURRENCY, domains.length) }, worker)
-      );
+    await Promise.all(
+      Array.from({ length: Math.min(CONCURRENCY, domains.length) }, worker)
+    );
 
-      // Persist newly-resolved domains for next time (best-effort).
-      try {
-        await dnsCachePutMany(newlyResolved);
-      } catch {
-        /* ignore */
-      }
+    // Persist newly-resolved domains for next time (best-effort).
+    try {
+      await dnsCachePutMany(newlyResolved);
+    } catch {
+      /* ignore */
+    }
 
-      // Final line: a summary marker the client can use to finalize.
-      emit({ done: true, count: domains.length, fromCache });
-      controller.close();
-    },
-  });
-
-  return new Response(stream, {
-    headers: {
-      "content-type": "application/x-ndjson; charset=utf-8",
-      "cache-control": "no-store, no-transform",
-    },
+    // Final line: a summary marker the client can use to finalize.
+    emit({ done: true, count: domains.length, fromCache });
   });
 }

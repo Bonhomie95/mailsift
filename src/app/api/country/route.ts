@@ -12,6 +12,7 @@ import { matchDomain } from "@/lib/match";
 import { loadProviders } from "@/lib/providers";
 import { normalizeToDomain } from "@/lib/parse";
 import { enforceRateLimit } from "@/lib/rateLimit";
+import { ndjson } from "@/lib/ndjson";
 import { validateApiKey } from "@/lib/apiKeys";
 import { scoreCountry } from "@/lib/countryMatch";
 import { ipToCountry, ipGeoAvailable } from "@/lib/ipCountry";
@@ -78,86 +79,72 @@ export async function POST(req: NextRequest) {
   }
 
   const rules = await loadProviders();
-  const encoder = new TextEncoder();
 
-  const stream = new ReadableStream({
-    async start(controller) {
-      const emit = (obj: unknown) =>
-        controller.enqueue(encoder.encode(JSON.stringify(obj) + "\n"));
+  return ndjson(async (emit, gone) => {
+    // Seed L1 from persistent L2 cache (no-op without Supabase).
+    try {
+      const l2 = await dnsCacheGetMany(domains);
+      for (const [domain, rec] of l2) primeMemory(domain, rec.mx, rec.ns);
+    } catch {
+      // best-effort cache
+    }
 
-      // Seed L1 from persistent L2 cache (no-op without Supabase).
-      try {
-        const l2 = await dnsCacheGetMany(domains);
-        for (const [domain, rec] of l2) primeMemory(domain, rec.mx, rec.ns);
-      } catch {
-        // best-effort cache
-      }
+    const newlyResolved = new Map<string, DnsRecords>();
+    const queue = [...domains];
 
-      const newlyResolved = new Map<string, DnsRecords>();
-      const queue = [...domains];
+    async function worker() {
+      while (queue.length && !gone()) {
+        const domain = queue.shift();
+        if (!domain) break;
+        const cached = memoryHas(domain);
+        try {
+          const records = await lookup(domain);
+          if (!cached) newlyResolved.set(domain, records);
 
-      async function worker() {
-        while (queue.length) {
-          const domain = queue.shift();
-          if (!domain) break;
-          const cached = memoryHas(domain);
-          try {
-            const records = await lookup(domain);
-            if (!cached) newlyResolved.set(domain, records);
-
-            // Optional offline IP-geolocation vote.
-            let ipCountry: string | null = null;
-            if (useGeo) {
-              const ips = await queryA(domain);
-              for (const ip of ips) {
-                ipCountry = ipToCountry(ip);
-                if (ipCountry) break;
-              }
+          // Optional offline IP-geolocation vote.
+          let ipCountry: string | null = null;
+          if (useGeo) {
+            const ips = await queryA(domain);
+            for (const ip of ips) {
+              ipCountry = ipToCountry(ip);
+              if (ipCountry) break;
             }
-
-            const m = matchDomain(records, rules, domain);
-            emit(
-              scoreCountry({
-                domain,
-                records,
-                providerId: m.providerId,
-                category: m.category,
-                ipCountry,
-              }),
-            );
-          } catch (err) {
-            Sentry.captureException(err);
-            emit(
-              scoreCountry({
-                domain,
-                records: { mx: [], ns: [] },
-                providerId: "",
-                category: "",
-              }),
-            );
           }
+
+          const m = matchDomain(records, rules, domain);
+          emit(
+            scoreCountry({
+              domain,
+              records,
+              providerId: m.providerId,
+              category: m.category,
+              ipCountry,
+            }),
+          );
+        } catch (err) {
+          Sentry.captureException(err);
+          emit(
+            scoreCountry({
+              domain,
+              records: { mx: [], ns: [] },
+              providerId: "",
+              category: "",
+            }),
+          );
         }
       }
+    }
 
-      await Promise.all(
-        Array.from({ length: Math.min(CONCURRENCY, domains.length) }, worker),
-      );
+    await Promise.all(
+      Array.from({ length: Math.min(CONCURRENCY, domains.length) }, worker),
+    );
 
-      try {
-        await dnsCachePutMany(newlyResolved);
-      } catch {
-        /* ignore */
-      }
+    try {
+      await dnsCachePutMany(newlyResolved);
+    } catch {
+      /* ignore */
+    }
 
-      emit({ done: true, count: domains.length });
-      controller.close();
-    },
-  });
-
-  return new Response(stream, {
-    headers: {
-      "content-type": "application/x-ndjson; charset=utf-8",
-      "cache-control": "no-store, no-transform",
-    },
+    emit({ done: true, count: domains.length });
   });
 }

@@ -14,7 +14,8 @@
     "check:paging": "node scripts/check-paging.mts",
     "check:clean": "node scripts/check-clean.mts",
     "check:phones": "node scripts/check-phones.mts",
-    "check:age": "node scripts/check-age.mts"
+    "check:age": "node scripts/check-age.mts",
+    "check:stream": "node scripts/check-stream.mts"
   },
   "dependencies": {
     "@sentry/nextjs": "^10.78.2",
